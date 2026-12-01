@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Affiche Luspekaev</AssemblyName>
+    <RootNamespace>Afisha</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\affiche.ico</ApplicationIcon>
+    <Version>1.4.1</Version>
+    <AssemblyTitle>Affiche Luspekaev — генератор месячной афиши</AssemblyTitle>
+    <Product>Affiche Luspekaev</Product>
+    <Company>Театр имени П. Б. Луспекаева</Company>
+    <Description>Генератор месячной афиши театра с экспортом в PDF</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Handlebars.Net" Version="2.5.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Templates\poster.html" LogicalName="Afisha.Templates.poster.html" />
+    <EmbeddedResource Include="Templates\poster.css" LogicalName="Afisha.Templates.poster.css" />
+    <EmbeddedResource Include="Templates\booklet.html" LogicalName="Afisha.Templates.booklet.html" />
+    <EmbeddedResource Include="Templates\booklet.css" LogicalName="Afisha.Templates.booklet.css" />
+    <EmbeddedResource Include="Templates\booklet.js" LogicalName="Afisha.Templates.booklet.js" />
+    <EmbeddedResource Include="Templates\logo.jpg" LogicalName="Afisha.Templates.logo.jpg" />
+    <EmbeddedResource Include="Templates\README.md" LogicalName="Afisha.Templates.README.md" />
+  </ItemGroup>
+
+</Project>

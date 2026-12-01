@@ -1,0 +1,397 @@
+/* ===========================================================
+   Афиша — стили. Файл можно свободно редактировать.
+   Ширина страницы берётся из настроек программы:
+   токен {{page_width_mm}} подставляется автоматически.
+   =========================================================== */
+
+:root {
+  --paper: #ffffff;
+  --ink: #161616;
+  --muted: #555555;
+  --line: #c6c6c6;
+  --accent: #2a2a2a;
+  --gold: #747474;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Inter", Arial, sans-serif;
+  color: var(--ink);
+  background: #dcdcdc;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.poster {
+  width: {{page_width_mm}}mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 12mm 11mm 9mm;
+  background-color: var(--paper);
+  background-image: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+}
+
+@media screen {
+  .poster {
+    box-shadow: 0 12px 44px rgba(45, 34, 18, .2);
+  }
+}
+
+/* ---------- Шапка ---------- */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+
+.header__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 2.5mm;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-height: 3mm;
+}
+
+.header__theatre {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+
+.header__label {
+  letter-spacing: .3em;
+}
+
+.header__main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+}
+
+.header__month {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 16.5mm;
+  line-height: .88;
+  letter-spacing: -.012em;
+  text-transform: uppercase;
+}
+
+.header__year {
+  display: block;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 4.6mm;
+  font-weight: 600;
+  letter-spacing: .42em;
+  color: var(--gold);
+  margin-top: 3mm;
+}
+
+.header__range {
+  font-size: 3mm;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: right;
+  max-width: 58mm;
+  padding-bottom: 1mm;
+}
+
+.header__rule {
+  position: relative;
+  height: 0;
+  border-top: .55mm solid var(--ink);
+  margin-top: 1mm;
+}
+
+.header__rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -.8mm;
+  width: 18mm;
+  height: 1.7mm;
+  background: var(--accent);
+}
+
+/* ---------- Дни недели ---------- */
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2mm;
+  padding-bottom: 1.2mm;
+  border-bottom: .2mm solid var(--line);
+  font-size: 2.3mm;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.weekdays__cell:nth-child(6),
+.weekdays__cell:nth-child(7) {
+  color: var(--accent);
+}
+
+/* ---------- Календарь ---------- */
+
+.calendar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.week {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2mm;
+}
+
+.day {
+  min-height: 21mm;
+  padding: 2mm 2mm 2.2mm;
+  background: rgba(255, 255, 255, .58);
+  border: .2mm solid var(--line);
+  border-radius: 2.2mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+}
+
+.day--placeholder {
+  background: transparent;
+  border-color: transparent;
+}
+
+.day--weekend {
+  background: rgba(0, 0, 0, .045);
+}
+
+.day--sunday {
+  border-color: rgba(0, 0, 0, .3);
+}
+
+.day--today {
+  outline: .35mm solid var(--gold);
+  outline-offset: .3mm;
+}
+
+.day__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1mm;
+}
+
+.day__num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 6.2mm;
+  line-height: .9;
+}
+
+.day--weekend .day__num {
+  color: var(--accent);
+}
+
+.day__weekday {
+  font-size: 2.1mm;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.day__slots {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4mm;
+}
+
+/* ---------- Слоты ---------- */
+
+.slot--filled {
+  border-left: .5mm solid var(--accent);
+  padding-left: 1.5mm;
+}
+
+.slot--empty {
+  border-left: .35mm dashed var(--line);
+  padding-left: 1.5mm;
+  opacity: .45;
+}
+
+.slot__name {
+  font-size: 2.75mm;
+  line-height: 1.22;
+  font-weight: 600;
+}
+
+.slot__name--empty {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.slot__author {
+  font-size: 2.2mm;
+  line-height: 1.2;
+  font-style: italic;
+  color: var(--muted);
+  margin-top: .4mm;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.slot__desc {
+  font-size: 2.15mm;
+  line-height: 1.3;
+  color: var(--muted);
+  margin-top: .6mm;
+  white-space: pre-line;
+}
+
+.slot__time {
+  font-size: 2.35mm;
+  line-height: 1.1;
+  letter-spacing: .06em;
+  color: var(--accent);
+  margin-top: .8mm;
+  font-weight: 600;
+}
+
+/* ---------- Репертуар ---------- */
+
+.repertoire {
+  margin-top: 2mm;
+  padding-top: 4mm;
+  border-top: .25mm solid var(--line);
+}
+
+.repertoire__head {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+}
+
+.repertoire__label {
+  font-size: 2.5mm;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.repertoire__rule {
+  flex: 1;
+  height: .2mm;
+  background: var(--line);
+}
+
+.repertoire__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3.5mm 7mm;
+  margin-top: 3.5mm;
+}
+
+.rep {
+  break-inside: avoid;
+}
+
+.rep__name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.4mm;
+  line-height: 1.15;
+}
+
+.rep__author {
+  font-size: 2.3mm;
+  line-height: 1.25;
+  font-style: italic;
+  color: var(--muted);
+  margin-top: .5mm;
+}
+
+.rep__meta {
+  font-size: 2.2mm;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  color: var(--gold);
+  margin-top: .6mm;
+}
+
+.rep__desc {
+  font-size: 2.2mm;
+  line-height: 1.35;
+  color: var(--muted);
+  margin-top: .8mm;
+  white-space: pre-line;
+}
+
+/* ---------- Подвал ---------- */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  margin-top: auto;
+  padding-top: 2.6mm;
+  border-top: .2mm solid var(--line);
+  font-size: 2.4mm;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.footer__note {
+  color: var(--ink);
+}
+
+.footer__meta {
+  text-align: right;
+}
+
+/* ---------- Печать ---------- */
+
+@page {
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: var(--paper);
+  }
+
+  .poster {
+    box-shadow: none;
+  }
+
+  .day,
+  .week {
+    break-inside: avoid;
+  }
+
+  /* Пустые слоты в готовом PDF не печатаем. */
+  .slot--empty {
+    display: none;
+  }
+}

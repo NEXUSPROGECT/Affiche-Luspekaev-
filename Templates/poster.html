@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} — {{month_title}}</title>
+<link rel="stylesheet" href="poster.css">
+</head>
+<body>
+<div class="poster">
+
+  <header class="header">
+    <div class="header__top">
+      {{#if theatre}}<span class="header__theatre">{{theatre}}</span>{{else}}<span class="header__theatre"></span>{{/if}}
+      <span class="header__label">{{title}}</span>
+    </div>
+
+    <div class="header__main">
+      <h1 class="header__month">{{month_name_cap}}<span class="header__year">{{year}}</span></h1>
+      <div class="header__range">{{date_range}}</div>
+    </div>
+
+    <div class="header__rule"></div>
+  </header>
+
+  <section class="weekdays">
+    {{#each weekday_names}}<div class="weekdays__cell">{{this}}</div>{{/each}}
+  </section>
+
+  <main class="calendar">
+    {{#each weeks}}
+    <section class="week">
+      {{#each days}}
+        {{#if is_empty}}
+        <div class="{{classes}}"></div>
+        {{else}}
+        <article class="{{classes}}">
+          <div class="day__head">
+            <span class="day__num">{{number}}</span>
+            <span class="day__weekday">{{weekday_short}}</span>
+          </div>
+          <div class="day__slots">
+            {{#each slots}}
+            <div class="{{classes}}">
+              {{#if has_performance}}
+              <div class="slot__name">{{performance_name}}</div>
+              {{#if has_author}}<div class="slot__author">{{performance_author}}</div>{{/if}}
+              {{#if has_time}}<div class="slot__time">{{time}}</div>{{/if}}
+              {{else}}
+              <div class="slot__name slot__name--empty">—</div>
+              {{/if}}
+            </div>
+            {{/each}}
+          </div>
+        </article>
+        {{/if}}
+      {{/each}}
+    </section>
+    {{/each}}
+  </main>
+
+  {{#if has_repertoire}}
+  <section class="repertoire">
+    <div class="repertoire__head">
+      <span class="repertoire__label">Репертуар</span>
+      <span class="repertoire__rule"></span>
+    </div>
+    <div class="repertoire__grid">
+      {{#each repertoire}}
+      <article class="rep">
+        <div class="rep__name">{{name}}</div>
+        {{#if has_author}}<div class="rep__author">{{author}}</div>{{/if}}
+        {{#if has_meta}}<div class="rep__meta">{{meta}}</div>{{/if}}
+        {{#if has_description}}<div class="rep__desc">{{description}}</div>{{/if}}
+      </article>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+
+  <footer class="footer">
+    <div class="footer__note">{{footer_note}}</div>
+    <div class="footer__meta">
+      {{#if theatre}}{{theatre}} · {{/if}}Обновлено {{generated_at}}
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

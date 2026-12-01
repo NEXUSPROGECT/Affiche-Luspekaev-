@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Буклет — {{month_title}}</title>
+<link rel="stylesheet" href="booklet.css">
+<style>
+  @page { size: {{page_width_mm}}mm {{page_height_mm}}mm; margin: 0; }
+</style>
+</head>
+<body class="{{#if portrait}}portrait{{else}}landscape{{/if}}">
+{{#each sides}}
+<div class="sheet-frame">
+<section class="sheet">
+  <div class="half half--{{role}}" data-master>
+    <div class="frame frame--outer"></div>
+    <div class="frame frame--inner"></div>
+
+    <div class="half__inner">
+      {{#if is_front}}
+      <header class="bhead" data-header>
+        {{#if ministry}}<div class="bhead__ministry">{{ministry}}</div>{{/if}}
+        {{#if theatre_full}}<div class="bhead__full">{{theatre_full}}</div>{{/if}}
+        {{#unless theatre_full}}{{#if theatre}}<div class="bhead__full">{{theatre}}</div>{{/if}}{{/unless}}
+        <div class="bhead__emblem">
+          <img src="logo.jpg?v={{logo_version}}" alt="">
+        </div>
+        <div class="bhead__kicker">Репертуар</div>
+        <h1 class="bhead__title"><span class="bhead__month">{{month_name_cap}}</span></h1>
+        <div class="bhead__sub">{{date_range}}</div>
+        <div class="bhead__rule"><span></span></div>
+      </header>
+      {{else}}
+      <header class="bhead bhead--back" data-header>
+        <div class="bhead__back-title">РЕПЕРТУАР · {{month_name_cap}} {{year}}</div>
+        <div class="bhead__back-sub">продолжение</div>
+        <div class="bhead__rule bhead__rule--back"><span></span></div>
+      </header>
+      {{/if}}
+
+      <div class="entries">
+        {{#each entries}}
+        <article class="entry" data-entry>
+          <div class="entry__date">
+            <span class="entry__day">{{number_padded}}</span>
+            <span class="entry__weekday">{{weekday}}</span>
+          </div>
+          {{#each performances}}
+          <div class="perf">
+            <div class="perf__time">{{time}}</div>
+            <div class="perf__body">
+              {{#if has_stage}}<div class="perf__stage">{{stage}}</div>{{/if}}
+              {{#if has_author}}<div class="perf__author">{{author}}</div>{{/if}}
+              <div class="perf__title">«{{title}}»</div>
+              <div class="perf__meta">
+                {{#if has_genre}}<span class="perf__genre">{{genre}}</span>{{/if}}
+                {{#if has_duration}}
+                  {{#if has_genre}}<span class="perf__sep"> · </span>{{/if}}
+                  <span class="perf__duration">{{duration}}</span>
+                {{/if}}
+                {{#if has_age}}<span class="perf__age">{{age}}</span>{{/if}}
+                {{#if is_premiere}}<span class="perf__premiere">Премьера</span>{{/if}}
+              </div>
+              {{#if has_description}}<div class="perf__desc">{{description}}</div>{{/if}}
+            </div>
+          </div>
+          {{/each}}
+        </article>
+        {{/each}}
+        {{#unless has_entries}}
+        <div class="empty-note">В этом месяце спектакли ещё не запланированы.</div>
+        {{/unless}}
+      </div>
+
+      {{#if is_back}}
+      {{#if contacts.has_contacts}}
+      <footer class="contacts" data-contacts>
+        <div class="contacts__head">
+          <div class="contacts__title">Билеты и контакты</div>
+          {{#if contacts.logo_version}}<img class="contacts__logo" src="logo.jpg?v={{contacts.logo_version}}" alt="">{{/if}}
+        </div>
+
+        <div class="contacts__top">
+          <div class="contacts__info">
+            {{#if contacts.has_box}}
+            <div class="contacts__group">
+              <div class="contacts__label">Касса</div>
+              {{#each contacts.box_lines}}<div class="contacts__line">{{this}}</div>{{/each}}
+            </div>
+            {{/if}}
+            {{#if contacts.has_admin}}
+            <div class="contacts__group">
+              <div class="contacts__label">Администраторы</div>
+              {{#each contacts.admin_lines}}<div class="contacts__line">{{this}}</div>{{/each}}
+            </div>
+            {{/if}}
+
+            {{#if contacts.show_website}}<div class="contacts__link"><span class="contacts__label">Сайт</span> {{contacts.website}}</div>{{/if}}
+            {{#if contacts.show_tickets}}<div class="contacts__link"><span class="contacts__label">Билеты онлайн</span> {{contacts.tickets_url}}</div>{{/if}}
+            {{#if contacts.show_vk}}<div class="contacts__link"><span class="contacts__label">ВКонтакте</span> {{contacts.vk_url}}</div>{{/if}}
+            {{#if contacts.show_max}}<div class="contacts__link"><span class="contacts__label">MAX</span> {{contacts.max_url}}</div>{{/if}}
+          </div>
+
+          {{#if contacts.has_primary_qr}}
+          <div class="contacts__primary">
+            <img src="{{{contacts.primary_qr.image}}}" alt="QR-код">
+            <div class="contacts__qr-caption">{{contacts.primary_qr.caption}}</div>
+          </div>
+          {{/if}}
+        </div>
+
+        {{#if contacts.has_secondary_qr}}
+        <div class="contacts__qrs">
+          {{#each contacts.secondary_qrs}}
+          <div class="contacts__qr">
+            <img src="{{{image}}}" alt="QR-код">
+            <div class="contacts__qr-caption">{{caption}}</div>
+          </div>
+          {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if contacts.has_qr}}<div class="contacts__hint">Наведите камеру телефона</div>{{/if}}
+      </footer>
+      {{/if}}
+      {{/if}}
+    </div>
+    <div class="page-number">{{page_label}}</div>
+  </div>
+  <div class="half-slot" data-copy-slot></div>
+</section>
+</div>
+{{/each}}
+
+<aside class="booklet-warning" hidden>Не всё помещается на две стороны A5. Уменьшите шрифт в booklet.css или сократите список.</aside>
+<script>
+  // Страховка: если booklet.js не загрузился, показываем страницу без разбивки.
+  window.setTimeout(function () {
+    if (!document.documentElement.dataset.afishaReady) {
+      document.body.style.visibility = 'visible';
+      document.documentElement.dataset.afishaReady = '1';
+      document.documentElement.dataset.afishaOverflow = '1';
+    }
+  }, 6000);
+</script>
+<script src="booklet.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+﻿# ---- .NET / WPF ----
+bin/
+obj/
+dist/
+publish/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.cache
+
+# ---- IDE ----
+.vs/
+.idea/
+.vscode/
+*.DotSettings.user
+
+# ---- OS ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Логи и временные файлы ----
+*.log
+*.tmp
+*.bak
+backup/
+~$*
+
+# Локальные настройки/данные приложения, если их случайно скопируют в проект
+Настройки.json
+Афиша.json
+Пример.json

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Буклет — {{month_title}}</title>
-<link rel="stylesheet" href="booklet.css">
+<link rel="stylesheet" href="booklet.css?v={{asset_version}}">
 <style>
   @page { size: {{page_width_mm}}mm {{page_height_mm}}mm; margin: 0; }
 </style>
@@ -48,21 +48,23 @@
           </div>
           {{#each performances}}
           <div class="perf">
-            <div class="perf__time">{{time}}</div>
+            <div class="perf__time perf__time--{{time_align}}">{{time}}</div>
             <div class="perf__body">
-              {{#if has_stage}}<div class="perf__stage">{{stage}}</div>{{/if}}
-              {{#if has_author}}<div class="perf__author">{{author}}</div>{{/if}}
-              <div class="perf__title">«{{title}}»</div>
-              <div class="perf__meta">
+              {{#if has_stage}}<div class="perf__stage perf__stage--{{stage_align}}">{{stage}}</div>{{/if}}
+              {{#unless author_in_meta}}{{#if has_author}}<div class="perf__author perf__author--{{author_align}}">{{author}}</div>{{/if}}{{/unless}}
+              <div class="perf__title perf__title--{{title_align}}">«{{title}}»</div>
+              <div class="perf__meta perf__meta--{{meta_align}}">
+                {{#if author_in_meta}}{{#if has_author}}<span class="perf__author-inline">{{author}}</span>{{#if has_genre}}<span class="perf__sep"> · </span>{{else}}{{#if has_duration}}<span class="perf__sep"> · </span>{{/if}}{{/if}}{{/if}}{{/if}}
                 {{#if has_genre}}<span class="perf__genre">{{genre}}</span>{{/if}}
                 {{#if has_duration}}
                   {{#if has_genre}}<span class="perf__sep"> · </span>{{/if}}
                   <span class="perf__duration">{{duration}}</span>
                 {{/if}}
+                {{#if has_intermission}}<span class="perf__intermission">(с антрактом)</span>{{/if}}
                 {{#if has_age}}<span class="perf__age">{{age}}</span>{{/if}}
                 {{#if is_premiere}}<span class="perf__premiere">Премьера</span>{{/if}}
               </div>
-              {{#if has_description}}<div class="perf__desc">{{description}}</div>{{/if}}
+              {{#if has_description}}<div class="perf__desc perf__desc--{{desc_align}}">{{description}}</div>{{/if}}
             </div>
           </div>
           {{/each}}
@@ -144,6 +146,6 @@
     }
   }, 6000);
 </script>
-<script src="booklet.js" defer></script>
+<script src="booklet.js?v={{asset_version}}" defer></script>
 </body>
 </html>

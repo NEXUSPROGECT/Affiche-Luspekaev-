@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -121,6 +122,7 @@ public partial class MainWindow : Window
                 "afisha.local", AppPaths.TemplateDir, CoreWebView2HostResourceAccessKind.Allow);
 
             core.NavigationCompleted += OnNavigationCompleted;
+            core.WebMessageReceived += OnWebMessageReceived;
             core.NewWindowRequested += (_, args) => args.Handled = true;
 
             _webViewReady = true;
@@ -187,6 +189,29 @@ public partial class MainWindow : Window
         }
 
         _navigationCompletion.TrySetResult(e.IsSuccess);
+    }
+
+    private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        // Во время экспорта и в автотестах настройки не меняем.
+        if (_isBusy || AppPaths.IsSelfTest || AppPaths.UiShotDir is not null)
+            return;
+
+        try
+        {
+            using var message = JsonDocument.Parse(e.WebMessageAsJson);
+            var root = message.RootElement;
+
+            if (!root.TryGetProperty("type", out var type) || type.GetString() != "afisha-scale")
+                return;
+
+            if (root.TryGetProperty("scale", out var scale) && scale.TryGetDouble(out var value))
+                _vm.ApplyEffectiveEntryTextSize(value);
+        }
+        catch
+        {
+            // Сообщение от страницы не должно ломать программу.
+        }
     }
 
     private async Task<bool> NavigateAndWaitAsync(string url)
@@ -656,17 +681,15 @@ public partial class MainWindow : Window
         if (_updateInProgress)
             return;
 
-        var repository = (_vm.Settings.UpdateRepository ?? "").Trim();
-        if (repository.Length == 0)
-            repository = UpdateService.DefaultRepository;
+        var repository = UpdateService.DefaultRepository.Trim();
 
         if (repository.Length == 0)
         {
-            UpdateStatusText.Text = "Укажите GitHub-репозиторий в настройках.";
+            UpdateStatusText.Text = "Репозиторий обновлений не задан в коде.";
             MessageBox.Show(this,
-                "Чтобы проверять обновления, укажите репозиторий GitHub\n" +
-                "в формате «владелец/репозиторий».\n\n" +
-                "Например: my-theatre/afisha\n\n" +
+                "Репозиторий обновлений не настроен.\n\n" +
+                "Укажите его один раз в файле Services\\UpdateService.cs:\n" +
+                "public const string DefaultRepository = \"владелец/репозиторий\";\n\n" +
                 "К релизу на GitHub нужно приложить файл Affiche Luspekaev.exe.",
                 "Обновление", MessageBoxButton.OK, MessageBoxImage.Information);
             return;

@@ -28,6 +28,8 @@ public sealed class MainViewModel : ObservableObject
     private string _templateError = "";
     private bool _suppressChanges;
     private bool _initialized;
+    private bool _applyingEffectiveSize;
+    private bool _effectiveSizeApplied;
 
     public MainViewModel()
     {
@@ -166,6 +168,21 @@ public sealed class MainViewModel : ObservableObject
         new OrientationOption(BookletOrientation.Landscape, "Альбомная: две A5 рядом")
     };
 
+    public IReadOnlyList<BookletTextSizeOption> BookletTextSizeOptions { get; } = new[]
+    {
+        new BookletTextSizeOption(BookletTextSize.Compact, "Компактный"),
+        new BookletTextSizeOption(BookletTextSize.Normal, "Обычный"),
+        new BookletTextSizeOption(BookletTextSize.Large, "Крупный"),
+        new BookletTextSizeOption(BookletTextSize.Maximum, "Максимальный")
+    };
+
+    public IReadOnlyList<AlignmentOption> AlignmentOptions { get; } = new[]
+    {
+        new AlignmentOption(BlockAlignment.Left, "Слева"),
+        new AlignmentOption(BlockAlignment.Center, "По центру"),
+        new AlignmentOption(BlockAlignment.Right, "Справа")
+    };
+
     // --- Команды ---
 
     public RelayCommand<DayPoster> AddSlotCommand { get; }
@@ -231,6 +248,10 @@ public sealed class MainViewModel : ObservableObject
 
         AttachDocument(document);
         _initialized = true;
+
+        // При запуске не понижаем сохранённый размер автоматически:
+        // список обновится, когда пользователь сам выберет новый размер.
+        _effectiveSizeApplied = true;
 
         SaveNow();
         RenderPreview();
@@ -768,9 +789,54 @@ public sealed class MainViewModel : ObservableObject
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(AppSettings.EntryTextSize) && !_applyingEffectiveSize)
+            _effectiveSizeApplied = false;
+
         RefreshSlotTimes();
         MarkDirty();
     }
+
+    /// <summary>
+    /// Если автоподбор не смог выдержать выбранный размер записей,
+    /// показываем в списке на один шаг меньше — как фактически получилось.
+    /// </summary>
+    public void ApplyEffectiveEntryTextSize(double actualScale)
+    {
+        if (!_initialized || _suppressChanges || _applyingEffectiveSize || _effectiveSizeApplied)
+            return;
+
+        // Отражаем откат только для крупных режимов: «Обычный» и так близок к факту.
+        if (_settings.EntryTextSize is not (BookletTextSize.Large or BookletTextSize.Maximum))
+            return;
+
+        var cap = _settings.EntryTextScale;
+        if (actualScale >= cap - 0.04)
+            return;
+
+        var lower = NextLowerEntrySize(_settings.EntryTextSize);
+        if (lower is not null)
+        {
+            _applyingEffectiveSize = true;
+            try
+            {
+                _settings.EntryTextSize = lower.Value;
+            }
+            finally
+            {
+                _applyingEffectiveSize = false;
+            }
+        }
+
+        _effectiveSizeApplied = true;
+    }
+
+    private static BookletTextSize? NextLowerEntrySize(BookletTextSize size) => size switch
+    {
+        BookletTextSize.Maximum => BookletTextSize.Large,
+        BookletTextSize.Large => BookletTextSize.Normal,
+        BookletTextSize.Normal => BookletTextSize.Compact,
+        _ => null
+    };
 
     private void OnWeekdaysChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -921,33 +987,33 @@ public sealed class MainViewModel : ObservableObject
         else
             EnsureDemoSettingsIfEmpty();
 
-        var samples = new (string Name, string Author, string Genre, string Age, string Duration, string Description, string Stage, bool Premiere)[]
+        var samples = new (string Name, string Author, string Genre, string Age, string Duration, string Description, string Stage, bool Premiere, bool Intermission)[]
         {
             ("Щелкунчик", "П. И. Чайковский", "балет", "6+", "2 ч 20 мин",
-                "Рождественская сказка о девочке Мари, Щелкунчике и Мышином короле.", "", false),
+                "Рождественская сказка о девочке Мари, Щелкунчике и Мышином короле.", "", false, true),
             ("Лебединое озеро", "П. И. Чайковский", "балет", "12+", "2 ч 40 мин",
-                "История принцессы Одетты и принца Зигфрида, разрушающая чары злого колдуна.", "", false),
+                "История принцессы Одетты и принца Зигфрида, разрушающая чары злого колдуна.", "", false, true),
             ("Ревизор", "Н. В. Гоголь", "комедия", "12+", "2 ч 30 мин",
-                "Уездный город принимает мелкого чиновника за столичного ревизора.", "Основная сцена", false),
+                "Уездный город принимает мелкого чиновника за столичного ревизора.", "Основная сцена", false, false),
             ("Три сестры", "А. П. Чехов", "драма", "16+", "2 ч 50 мин",
-                "Три сестры мечтают вернуться в Москву, пока жизнь проходит мимо.", "", false),
+                "Три сестры мечтают вернуться в Москву, пока жизнь проходит мимо.", "", false, true),
             ("Мастер и Маргарита",
                 "М. А. Булгаков по мотивам романа «Мастер и Маргарита»",
                 "мистическая драма", "16+", "3 ч",
                 "Воланд приходит в Москву, а Маргарита спасает своего Мастера.",
-                "Театр на сцене", false),
+                "Театр на сцене", false, true),
             ("Гамлет", "У. Шекспир", "трагедия", "16+", "2 ч 45 мин",
-                "Принц датский ищет правду о смерти отца и цену мести.", "", false),
+                "Принц датский ищет правду о смерти отца и цену мести.", "", false, false),
             ("Вишнёвый сад", "А. П. Чехов", "комедия", "12+", "2 ч 30 мин",
-                "Семья Раневских прощается с домом и садом, с прошлым и собой.", "", false),
+                "Семья Раневских прощается с домом и садом, с прошлым и собой.", "", false, false),
             ("Пиковая дама", "А. С. Пушкин", "драма", "12+", "2 ч 20 мин",
-                "Германн одержим тайной трёх карт старой графини.", "Малая сцена", false),
+                "Германн одержим тайной трёх карт старой графини.", "Малая сцена", false, false),
             ("Снежная королева", "Е. Л. Шварц", "сказка", "0+", "1 ч 10 мин",
                 "Кай и Герда в царстве льда: о дружбе, верности и тепле.",
-                "Театр на сцене", true)
+                "Театр на сцене", true, false)
         };
 
-        foreach (var (name, author, genre, age, duration, description, stage, premiere) in samples)
+        foreach (var (name, author, genre, age, duration, description, stage, premiere, intermission) in samples)
         {
             document.Performances.Add(new Performance
             {
@@ -958,7 +1024,8 @@ public sealed class MainViewModel : ObservableObject
                 Duration = duration,
                 Description = description,
                 Stage = stage,
-                IsPremiere = premiere
+                IsPremiere = premiere,
+                HasIntermission = intermission
             });
         }
 
@@ -1017,6 +1084,16 @@ public sealed record LayoutOption(PosterLayout Value, string Name)
 }
 
 public sealed record OrientationOption(BookletOrientation Value, string Name)
+{
+    public override string ToString() => Name;
+}
+
+public sealed record BookletTextSizeOption(BookletTextSize Value, string Name)
+{
+    public override string ToString() => Name;
+}
+
+public sealed record AlignmentOption(BlockAlignment Value, string Name)
 {
     public override string ToString() => Name;
 }

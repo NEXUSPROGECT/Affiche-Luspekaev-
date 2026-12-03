@@ -1,0 +1,59 @@
+name: Release
+
+"on":
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Read version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart("v")
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish single-file exe
+        shell: pwsh
+        run: |
+          dotnet publish Afisha.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -p:Version=${{ steps.version.outputs.version }} `
+            -o dist
+
+      - name: Verify artifact
+        shell: pwsh
+        run: |
+          $exe = "dist/Affiche Luspekaev.exe"
+          if (!(Test-Path $exe)) {
+            throw "Не найден $exe"
+          }
+          (Get-Item $exe).VersionInfo | Format-List FileVersion, ProductVersion, FileDescription
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Affiche Luspekaev ${{ github.ref_name }}
+          files: dist/*.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true

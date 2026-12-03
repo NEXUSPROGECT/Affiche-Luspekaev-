@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -20,7 +21,7 @@ public sealed class PosterRenderer
     public string Render(PosterDocument document, AppSettings settings)
     {
         var html = settings.LayoutMode == PosterLayout.BookletA5
-            ? BuildBookletHtml(document, settings)
+            ? ApplyAppearance(BuildBookletHtml(document, settings), settings)
             : BuildCalendarHtml(document, settings);
 
         WritePreview(html);
@@ -40,6 +41,86 @@ public sealed class PosterRenderer
         var compiled = Handlebars.Compile(template);
         return compiled(BuildBookletModel(document, settings));
     }
+
+    /// <summary>
+    /// Добавляет в готовый HTML настройки оформления из приложения.
+    /// Так шаблон можно менять как угодно, а базовые настройки продолжают работать.
+    /// </summary>
+    private static string ApplyAppearance(string html, AppSettings settings)
+    {
+        var css = BuildAppearanceCss(settings);
+        var style = $"<style id=\"afisha-appearance\">\n{css}</style>\n";
+        var headEnd = html.IndexOf("</head>", StringComparison.OrdinalIgnoreCase);
+
+        return headEnd >= 0
+            ? html.Insert(headEnd, style)
+            : style + html;
+    }
+
+    private static string BuildAppearanceCss(AppSettings settings)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("/* Оформление из настроек приложения */");
+        sb.Append(":root { --afisha-entry-scale: ")
+          .Append(settings.EntryTextScale.ToString("0.00", CultureInfo.InvariantCulture))
+          .Append("; --afisha-header-scale: ")
+          .Append(settings.HeaderTextScale.ToString("0.00", CultureInfo.InvariantCulture))
+          .Append("; --afisha-text-scale: ")
+          .Append(settings.EntryTextScale.ToString("0.00", CultureInfo.InvariantCulture))
+          .AppendLine("; }");
+
+        var header = ToCss(settings.HeaderAlignment);
+        sb.Append("body .bhead { text-align: ").Append(header).AppendLine("; }");
+
+        var (logoLeft, logoRight) = settings.HeaderAlignment switch
+        {
+            BlockAlignment.Left => ("0", "auto"),
+            BlockAlignment.Right => ("auto", "0"),
+            _ => ("auto", "auto")
+        };
+        sb.Append("body .bhead__emblem { margin-left: ").Append(logoLeft)
+          .Append("; margin-right: ").Append(logoRight).AppendLine("; }");
+
+        if (settings.HeaderAlignment != BlockAlignment.Center)
+            sb.AppendLine("body .bhead__kicker, body .bhead__sub, body .bhead__title { text-indent: 0; }");
+
+        sb.Append("body .entry__date { justify-content: ").Append(ToFlex(settings.DateAlignment)).AppendLine("; }");
+
+        if (settings.CompactSpacing)
+        {
+            sb.AppendLine("body .entries { margin-top: 1.5mm; }");
+            sb.AppendLine("body .entry { padding: .9mm 0 .8mm; }");
+            sb.AppendLine("body .perf { margin-top: .35mm; }");
+            sb.AppendLine("body .perf__stage { margin-bottom: .1mm; }");
+            sb.AppendLine("body .perf__author { margin-bottom: 0; }");
+            sb.AppendLine("body .perf__title { line-height: 1.14; }");
+            sb.AppendLine("body .perf__meta { line-height: 1.12; }");
+            sb.AppendLine("body .perf__desc { margin-top: .15mm; line-height: 1.18; }");
+        }
+
+        var contacts = ToCss(settings.ContactsAlignment);
+        sb.Append("body .contacts__info { text-align: ").Append(contacts).AppendLine("; }");
+
+        var qr = ToCss(settings.QrAlignment);
+        sb.Append("body .contacts__hint { text-align: ").Append(qr).AppendLine("; }");
+        sb.Append("body .contacts__qrs { justify-content: ").Append(ToFlex(settings.QrAlignment)).AppendLine("; }");
+
+        return sb.ToString();
+    }
+
+    private static string ToCss(BlockAlignment alignment) => alignment switch
+    {
+        BlockAlignment.Left => "left",
+        BlockAlignment.Right => "right",
+        _ => "center"
+    };
+
+    private static string ToFlex(BlockAlignment alignment) => alignment switch
+    {
+        BlockAlignment.Left => "flex-start",
+        BlockAlignment.Right => "flex-end",
+        _ => "center"
+    };
 
     /// <summary>Страница с сообщением об ошибке шаблона (чтобы не показывать пустоту).</summary>
     public string WriteError(string message)
@@ -122,6 +203,7 @@ public sealed class PosterRenderer
         var model = new PosterTemplateModel
         {
             title = document.Title,
+            asset_version = DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
             theatre = string.IsNullOrWhiteSpace(settings.TheatreFullName) ? (settings.TheatreName ?? "").Trim() : settings.TheatreFullName.Trim(),
             footer_note = settings.FooterNote ?? "",
             month_name = RussianDate.MonthNameGenitive(from.Month),
@@ -194,6 +276,8 @@ public sealed class PosterRenderer
         var duration = performance?.Duration?.Trim() ?? "";
         var description = performance?.Description?.Trim() ?? "";
         var meta = JoinMeta(JoinGenreAge(genre, age), duration);
+        if (performance is not null && ShowsIntermission(performance, duration))
+            meta = AppendIntermission(meta);
 
         return new SlotTemplateModel
         {
@@ -224,6 +308,8 @@ public sealed class PosterRenderer
         var duration = performance.Duration?.Trim() ?? "";
         var description = performance.Description?.Trim() ?? "";
         var meta = JoinMeta(JoinGenreAge(genre, age), duration);
+        if (ShowsIntermission(performance, duration))
+            meta = AppendIntermission(meta);
 
         return new PerformanceTemplateModel
         {
@@ -248,6 +334,13 @@ public sealed class PosterRenderer
 
         return genre.Length > 0 ? genre : duration;
     }
+
+    private static bool ShowsIntermission(Performance? performance, string duration)
+        => performance?.HasIntermission == true &&
+           !duration.Contains("антракт", StringComparison.OrdinalIgnoreCase);
+
+    private static string AppendIntermission(string meta)
+        => meta.Length > 0 ? $"{meta} · с антрактом" : "с антрактом";
 
     private static string JoinGenreAge(string genre, string age)
     {
@@ -388,6 +481,7 @@ public sealed class PosterRenderer
         return new BookletTemplateModel
         {
             sides = new List<BookletSideModel> { front, back },
+            asset_version = DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
             generated_at = DateTime.Now.ToString("d MMMM yyyy, HH:mm"),
             portrait = settings.IsPortraitBooklet,
             page_width_mm = settings.LayoutPageWidthMm,
@@ -420,7 +514,9 @@ public sealed class PosterRenderer
                 var author = (performance.Author ?? "").Trim();
                 var (genre, age) = SplitAge(performance.Genre, performance.Age);
                 var duration = (performance.Duration ?? "").Trim();
-                var description = (performance.Description ?? "").Trim();
+                var description = settings.ShowDescriptions
+                    ? (performance.Description ?? "").Trim()
+                    : "";
                 var stage = (performance.Stage ?? "").Trim();
 
                 performances.Add(new BookletPerformanceModel
@@ -440,7 +536,15 @@ public sealed class PosterRenderer
                     has_duration = duration.Length > 0,
                     has_description = description.Length > 0,
                     has_stage = stage.Length > 0,
-                    is_premiere = performance.IsPremiere
+                    is_premiere = performance.IsPremiere,
+                    has_intermission = ShowsIntermission(performance, duration),
+                    author_in_meta = settings.AuthorInMeta,
+                    time_align = ToCss(settings.TimeAlignment),
+                    stage_align = ToCss(settings.StageAlignment),
+                    author_align = ToCss(settings.AuthorAlignment),
+                    title_align = ToCss(settings.TitleAlignment),
+                    meta_align = ToCss(settings.MetaAlignment),
+                    desc_align = ToCss(settings.DescriptionAlignment)
                 });
             }
 

@@ -4,32 +4,46 @@ obj/
 dist/
 publish/
 artifacts/
+TestResults/
+coverage/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 *.pdb
 *.cache
+*.trx
+*.coverage
+*.nupkg
 
-# ---- IDE ----
+# ---- IDE / OS ----
 .vs/
 .idea/
 .vscode/
+.opencode/
 *.DotSettings.user
-
-# ---- OS ----
 Thumbs.db
 desktop.ini
 .DS_Store
 
-# ---- Логи и временные файлы ----
+# ---- Логи, временные файлы и резервные копии ----
 *.log
 *.tmp
 *.bak
-backup/
+*.old
 ~$*
+backup/
 
-# Локальные настройки/данные приложения, если их случайно скопируют в проект
+# ---- Готовые сборки и архивы ----
+Affiche Luspekaev.exe
+Affiche Luspekaev.exe.old
+Afisha.exe
+Afisha.exe.old
+*.zip
+*.7z
+*.rar
+
+# ---- Локальные данные приложения, если их случайно скопируют в проект ----
 Настройки.json
 Афиша.json
 Пример.json

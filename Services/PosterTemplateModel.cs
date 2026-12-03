@@ -16,6 +16,7 @@ public sealed class PosterTemplateModel
     public string date_range { get; set; } = "";
     public string generated_at { get; set; } = "";
     public string generated_date { get; set; } = "";
+    public string asset_version { get; set; } = "";
     public double page_width_mm { get; set; }
     public int days_count { get; set; }
     public int filled_slots { get; set; }

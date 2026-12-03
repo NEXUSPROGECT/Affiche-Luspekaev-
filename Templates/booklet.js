@@ -28,10 +28,29 @@
 
       const frontInner = front.querySelector('.half__inner');
       const backInner = back.querySelector('.half__inner');
+      let frontEntriesWrap = front.querySelector('.entries');
+      let backEntriesWrap = back.querySelector('.entries');
+      const usesEntryWrap = Boolean(frontEntriesWrap && backEntriesWrap);
+      if (!frontEntriesWrap) frontEntriesWrap = frontInner;
+      if (!backEntriesWrap) backEntriesWrap = backInner;
+
+      const frontHeader = front.querySelector('[data-header]');
+      const backHeader = back.querySelector('[data-header]');
       const frontEntries = Array.from(front.querySelectorAll('[data-entry]'));
       const backEntries = Array.from(back.querySelectorAll('[data-entry]'));
       const contacts = back.querySelector('[data-contacts]');
       const n = frontEntries.length;
+
+      // Шапка и записи масштабируются независимо.
+      const cssHeaderScale = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--afisha-header-scale')
+      );
+      const headerScale = usesEntryWrap && Number.isFinite(cssHeaderScale)
+        ? Math.min(Math.max(cssHeaderScale, 0.8), 1.8)
+        : 1;
+
+      if (frontHeader) frontHeader.style.zoom = headerScale;
+      if (backHeader) backHeader.style.zoom = headerScale;
 
       function halfInfo(half) {
         const rect = half.getBoundingClientRect();
@@ -104,12 +123,29 @@
         };
       }
 
-      const scales = [1.2, 1.15, 1.1, 1.05, 1, 0.97, 0.94, 0.91, 0.88, 0.85, 0.82, 0.79, 0.76, 0.73, 0.7, 0.67, 0.64, 0.61, 0.58, 0.55];
+      // Верхний предел масштаба записей; шапка имеет собственный масштаб.
+      const cssScale = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--afisha-entry-scale')
+      ) || parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--afisha-text-scale')
+      );
+      const maxScale = Number.isFinite(cssScale)
+        ? Math.min(Math.max(cssScale, 0.6), 1.6)
+        : 1.2;
+
+      const scales = [];
+      for (let s = maxScale; s >= 0.56; s -= 0.02) {
+        scales.push(Math.round(s * 100) / 100);
+      }
+      if (scales[scales.length - 1] > 0.55) {
+        scales.push(0.55);
+      }
+
       let chosen = { scale: 1, k: 0, frontFits: n === 0, backFits: false };
 
       for (const scale of scales) {
-        frontInner.style.zoom = scale;
-        backInner.style.zoom = scale;
+        frontEntriesWrap.style.zoom = scale;
+        backEntriesWrap.style.zoom = scale;
         void front.offsetHeight;
 
         const m = measure();
@@ -123,8 +159,8 @@
       const fits = chosen.frontFits && chosen.backFits;
       const k = Math.max(0, Math.min(chosen.k, n));
 
-      frontInner.style.zoom = chosen.scale;
-      backInner.style.zoom = chosen.scale;
+      frontEntriesWrap.style.zoom = chosen.scale;
+      backEntriesWrap.style.zoom = chosen.scale;
 
       for (let i = n - 1; i >= k; i--) {
         frontEntries[i].remove();
@@ -149,6 +185,16 @@
       document.documentElement.dataset.afishaFrontCount = String(k);
       document.documentElement.dataset.afishaScale = String(chosen.scale);
       document.documentElement.dataset.afishaOverflow = fits ? '0' : '1';
+
+      // Сообщаем программе фактический масштаб, чтобы список размеров
+      // мог показать реально применённый вариант.
+      try {
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage({ type: 'afisha-scale', scale: chosen.scale });
+        }
+      } catch (_) {
+        // сообщение необязательно
+      }
 
       if (!fits) {
         const warning = document.querySelector('.booklet-warning');

@@ -339,6 +339,12 @@ body.portrait .half {
   text-align: center;
 }
 
+.perf__author-inline {
+  font-size: 2.15mm;
+  color: var(--muted);
+  white-space: normal;
+}
+
 .perf__meta {
   margin-top: .3mm;
   font-size: 2.15mm;
@@ -354,6 +360,14 @@ body.portrait .half {
   font-size: 2.1mm;
   font-style: italic;
   color: var(--muted);
+}
+
+.perf__intermission {
+  font-style: normal;
+  font-size: 1.95mm;
+  letter-spacing: .01em;
+  color: #3f3f3f;
+  white-space: nowrap;
 }
 
 .perf__age {
@@ -393,6 +407,31 @@ body.portrait .half {
   color: #4a4a4a;
   white-space: pre-line;
 }
+
+/* Выравнивание элементов карточки: классы приходят из настроек программы. */
+.perf__time--left { text-align: left; }
+.perf__time--center { text-align: center; }
+.perf__time--right { text-align: right; }
+
+.perf__stage--left { text-align: left; text-indent: 0; }
+.perf__stage--center { text-align: center; }
+.perf__stage--right { text-align: right; text-indent: 0; }
+
+.perf__author--left { text-align: left; }
+.perf__author--center { text-align: center; }
+.perf__author--right { text-align: right; }
+
+.perf__title--left { text-align: left; }
+.perf__title--center { text-align: center; }
+.perf__title--right { text-align: right; }
+
+.perf__meta--left { text-align: left; }
+.perf__meta--center { text-align: center; }
+.perf__meta--right { text-align: right; }
+
+.perf__desc--left { text-align: left; }
+.perf__desc--center { text-align: center; }
+.perf__desc--right { text-align: right; }
 
 .empty-note {
   margin-top: 3mm;
@@ -629,7 +668,10 @@ body.portrait .perf__title {
 body.portrait .perf__author {
   font-size: 2.05mm;
   white-space: normal;
-  text-align: center;
+}
+
+body.portrait .perf__author-inline {
+  font-size: 2.05mm;
 }
 
 body.portrait .perf__meta {
@@ -638,6 +680,10 @@ body.portrait .perf__meta {
 
 body.portrait .perf__duration {
   font-size: 1.95mm;
+}
+
+body.portrait .perf__intermission {
+  font-size: 1.85mm;
 }
 
 body.portrait .perf__age {

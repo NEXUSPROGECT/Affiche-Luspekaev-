@@ -13,6 +13,7 @@ public sealed class Performance : ObservableObject
     private string _description = "";
     private string _stage = "";
     private bool _isPremiere;
+    private bool _hasIntermission;
 
     public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -73,6 +74,13 @@ public sealed class Performance : ObservableObject
     {
         get => _isPremiere;
         set => Set(ref _isPremiere, value);
+    }
+
+    /// <summary>У спектакля есть антракт — печатается рядом с продолжительностью.</summary>
+    public bool HasIntermission
+    {
+        get => _hasIntermission;
+        set => Set(ref _hasIntermission, value);
     }
 
     [JsonIgnore]

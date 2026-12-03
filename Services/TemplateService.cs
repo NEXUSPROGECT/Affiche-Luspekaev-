@@ -19,7 +19,7 @@ public sealed class TemplateService : IDisposable
     private const string DefaultReadmeResource = "Afisha.Templates.README.md";
 
     /// <summary>Версия встроенных шаблонов. Меняется при обновлении дизайна.</summary>
-    private const string TemplateVersion = "7";
+    private const string TemplateVersion = "14";
 
     private FileSystemWatcher? _watcher;
     private System.Threading.Timer? _debounce;

@@ -8,6 +8,7 @@ public sealed class BookletTemplateModel
     public List<BookletSideModel> sides { get; set; } = new();
     public string generated_at { get; set; } = "";
     public string logo_version { get; set; } = "";
+    public string asset_version { get; set; } = "";
     public bool portrait { get; set; }
     public double page_width_mm { get; set; }
     public double page_height_mm { get; set; }
@@ -57,6 +58,14 @@ public sealed class BookletPerformanceModel
     public bool has_description { get; set; }
     public bool has_stage { get; set; }
     public bool is_premiere { get; set; }
+    public bool has_intermission { get; set; }
+    public bool author_in_meta { get; set; }
+    public string time_align { get; set; } = "right";
+    public string stage_align { get; set; } = "center";
+    public string author_align { get; set; } = "center";
+    public string title_align { get; set; } = "center";
+    public string meta_align { get; set; } = "left";
+    public string desc_align { get; set; } = "left";
 }
 
 public sealed class BookletContactsModel

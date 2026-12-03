@@ -33,10 +33,10 @@ public sealed record UpdateInfo(
 public static class UpdateService
 {
     /// <summary>
-    /// Репозиторий по умолчанию. Оставьте пустым, чтобы адрес задавался
-    /// в настройках программы. Пример: "my-theatre/afisha".
+    /// Репозиторий обновлений. Для форка замените на свой
+    /// в формате «владелец/репозиторий».
     /// </summary>
-    public const string DefaultRepository = "";
+    public const string DefaultRepository = "NEXUSPROGECT/Affiche-Luspekaev";
 
     private static readonly HttpClient Http = CreateHttpClient();
 

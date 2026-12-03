@@ -311,11 +311,17 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <CheckBox Content="Премьера"
-                                              IsChecked="{Binding SelectedPerformance.IsPremiere}"
-                                              Margin="0,8,0,0"
-                                              Foreground="{StaticResource InkBrush}"
-                                              ToolTip="Пометка «ПРЕМЬЕРА!!!» в буклете" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <CheckBox Content="Премьера"
+                                                  IsChecked="{Binding SelectedPerformance.IsPremiere}"
+                                                  Margin="0,0,18,0"
+                                                  Foreground="{StaticResource InkBrush}"
+                                                  ToolTip="Пометка «Премьера» в буклете" />
+                                        <CheckBox Content="С антрактом"
+                                                  IsChecked="{Binding SelectedPerformance.HasIntermission}"
+                                                  Foreground="{StaticResource InkBrush}"
+                                                  ToolTip="Рядом с продолжительностью будет напечатано «с антрактом»" />
+                                    </StackPanel>
 
                                     <TextBlock Text="Описание" Style="{StaticResource Caption}" />
                                     <TextBox Style="{StaticResource MultilineTextBox}"
@@ -386,6 +392,181 @@
                                          Width="110" HorizontalAlignment="Left" Tag="210" />
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
                                            Text="Высота страницы календаря подстраивается под содержимое." />
+                            </StackPanel>
+
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Settings.LayoutMode}" Value="BookletA5">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <Separator Margin="0,18,0,10" />
+
+                                <TextBlock Text="Оформление буклета" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Размер записей задаёт верхний предел. Чтобы текст стал крупнее, включите «Плотная вёрстка», «Автор в строке с жанром» и при необходимости снимите «Печатать описания». Автоподбор сохраняет все даты и может уменьшить текст; если выбранный размер не помещается, список покажет на шаг меньше." />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Размер текста записей" Style="{StaticResource Caption}" />
+                                        <ComboBox x:Name="EntryTextSizeBox"
+                                                  ItemsSource="{Binding BookletTextSizeOptions}"
+                                                  SelectedValue="{Binding Settings.EntryTextSize}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Размер текста шапки" Style="{StaticResource Caption}" />
+                                        <ComboBox x:Name="HeaderTextSizeBox"
+                                                  ItemsSource="{Binding BookletTextSizeOptions}"
+                                                  SelectedValue="{Binding Settings.HeaderTextSize}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel Margin="0,10,0,0">
+                                    <CheckBox Content="Печатать описания"
+                                              IsChecked="{Binding Settings.ShowDescriptions}"
+                                              Margin="0,0,18,6"
+                                              Foreground="{StaticResource InkBrush}" />
+                                    <CheckBox Content="Плотная вёрстка"
+                                              IsChecked="{Binding Settings.CompactSpacing}"
+                                              Margin="0,0,18,6"
+                                              Foreground="{StaticResource InkBrush}"
+                                              ToolTip="Меньше отступов между строками — больше места для крупного текста" />
+                                    <CheckBox Content="Автор в строке с жанром"
+                                              IsChecked="{Binding Settings.AuthorInMeta}"
+                                              Margin="0,0,0,6"
+                                              Foreground="{StaticResource InkBrush}"
+                                              ToolTip="Убирает отдельную строку автора — освобождает место" />
+                                </WrapPanel>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Выравнивание шапки" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.HeaderAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Дата и день недели" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.DateAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Сцена" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.StageAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Автор" Style="{StaticResource Caption}" />
+                                        <ComboBox x:Name="AuthorAlignmentBox"
+                                                  ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.AuthorAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name"
+                                                  ToolTip="Применяется, когда автор выводится отдельной строкой. Если включён «Автор в строке с жанром», он выравнивается вместе с жанром" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Название" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.TitleAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Время" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.TimeAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Жанр, возраст, длительность" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.MetaAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Описание" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.DescriptionAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Контакты" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.ContactsAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="QR-коды" Style="{StaticResource Caption}" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}"
+                                                  SelectedValue="{Binding Settings.QrAlignment}"
+                                                  SelectedValuePath="Value"
+                                                  DisplayMemberPath="Name" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                           Text="Пометка «с антрактом» включается в карточке спектакля на вкладке «Справочник»." />
                             </StackPanel>
 
                             <Separator Margin="0,18,0,10" />
@@ -516,10 +697,7 @@
 
                             <TextBlock Text="Обновление программы" Style="{StaticResource SectionTitle}" />
                             <TextBlock Style="{StaticResource Hint}"
-                                       Text="Проверка новых версий на GitHub. К релизу должен быть приложен собранный файл Affiche Luspekaev.exe." />
-                            <TextBlock Text="GitHub-репозиторий" Style="{StaticResource Caption}" />
-                            <TextBox Text="{Binding Settings.UpdateRepository, UpdateSourceTrigger=PropertyChanged}"
-                                     Tag="владелец/репозиторий" />
+                                       Text="Проверка новых версий на GitHub. Репозиторий задаётся один раз в коде — Services\UpdateService.cs, константа DefaultRepository. К релизу должен быть приложен файл Affiche Luspekaev.exe." />
                             <WrapPanel Margin="0,8,0,0">
                                 <Button Content="Проверить обновление" Style="{StaticResource ToolButton}"
                                         Click="CheckUpdates_Click" />
